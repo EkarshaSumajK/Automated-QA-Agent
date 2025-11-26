@@ -248,9 +248,6 @@ def show_home_page():
         if st.button("Start Phase 3", use_container_width=True, key="btn_p3"):
             st.session_state.page = "Phase 3: Selenium Scripts"
             st.rerun()
-    
-    st.markdown("---")
-    st.info("💡 **Powered by**: Google Gemini 2.5 Flash, ChromaDB, FastAPI, Streamlit")
 
 def show_upload_page():
     st.header("Phase 1: Knowledge Base Builder")
@@ -262,8 +259,7 @@ def show_upload_page():
         if chromadb_health.status_code == 200:
             health_data = chromadb_health.json()
             if health_data.get("status") == "healthy":
-                mode = health_data.get("mode", "embedded")
-                st.success(f"✅ ChromaDB is ready ({mode} mode)")
+                pass  # ChromaDB is ready
             else:
                 st.warning("⚠️ **ChromaDB Status:** " + health_data.get("message", "Not accessible"))
     except:
