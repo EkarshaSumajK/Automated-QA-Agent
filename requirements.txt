@@ -1,0 +1,29 @@
+# FastAPI Backend
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+pydantic==2.5.0
+
+# Streamlit Frontend
+streamlit==1.28.1
+requests==2.31.0
+
+# AI & ML
+google-generativeai==0.3.2
+sentence-transformers==2.2.2
+chromadb==0.4.18
+
+# Document Processing
+pypdf>=3.0.0  # PDF parser
+mammoth==1.6.0
+python-docx==1.1.0
+beautifulsoup4==4.12.2
+
+# Utilities
+python-dotenv==1.0.0
+aiofiles==23.2.1
+
+# Selenium (for generated scripts)
+selenium==4.15.2
+webdriver-manager==4.0.1
+
