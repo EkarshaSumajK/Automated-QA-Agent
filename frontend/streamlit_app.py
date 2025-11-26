@@ -282,7 +282,7 @@ def show_upload_page():
         col1, col2 = st.columns(2)
         
         with col1:
-            if st.button("📤 Upload Files", use_container_width=True, type="primary"):
+            if st.button("📤 Upload Files", use_container_width=True, type="primary", key="btn_upload_files"):
                 # Check if backend is running
                 try:
                     health_check = requests.get(f"{API_BASE_URL}/health", timeout=5)
@@ -323,7 +323,7 @@ def show_upload_page():
             st.markdown("---")
             st.subheader("Build Knowledge Base")
             
-            if st.button("🔨 Build Knowledge Base", use_container_width=True, type="primary"):
+            if st.button("🔨 Build Knowledge Base", use_container_width=True, type="primary", key="btn_build_kb"):
                 with st.spinner("Building knowledge base... This may take a few moments."):
                     file_paths = [f["path"] for f in st.session_state.uploaded_files]
                     result = call_api("/api/build-kb", "POST", data={"file_paths": file_paths})
@@ -348,7 +348,7 @@ def show_upload_page():
         st.info("Your knowledge base is ready. You can now generate test cases.")
         col1, col2, col3 = st.columns([1, 2, 1])
         with col2:
-            if st.button("➡️ Continue to Phase 2: Generate Test Cases", type="primary", use_container_width=True):
+            if st.button("➡️ Continue to Phase 2: Generate Test Cases", type="primary", use_container_width=True, key="continue_p1_to_p2"):
                 st.session_state.page = "Phase 2: Test Cases"
                 st.rerun()
 
@@ -360,7 +360,7 @@ def show_testcases_page():
         st.warning("⚠️ Please build the knowledge base first in Phase 1.")
         col1, col2, col3 = st.columns([1, 2, 1])
         with col2:
-            if st.button("⬅️ Go to Phase 1: Build Knowledge Base", type="primary", use_container_width=True):
+            if st.button("⬅️ Go to Phase 1: Build Knowledge Base", type="primary", use_container_width=True, key="btn_back_to_p1"):
                 st.session_state.page = "Phase 1: Knowledge Base"
                 st.rerun()
         return
@@ -399,7 +399,7 @@ def show_testcases_page():
     
     col1, col2 = st.columns([3, 1])
     with col1:
-        if st.button("🚀 Generate Test Cases", use_container_width=True, type="primary"):
+        if st.button("🚀 Generate Test Cases", use_container_width=True, type="primary", key="btn_generate_testcases"):
             with st.spinner("Generating test cases using AI..."):
                 result = call_api("/api/generate-testcases", "POST", data={"query": st.session_state.query_input})
                 
@@ -411,7 +411,7 @@ def show_testcases_page():
                     st.markdown("---")
                     col1, col2, col3 = st.columns([1, 2, 1])
                     with col2:
-                        if st.button("➡️ Continue to Phase 3: Generate Selenium Scripts", use_container_width=True, type="primary"):
+                        if st.button("➡️ Continue to Phase 3: Generate Selenium Scripts", use_container_width=True, type="primary", key="continue_p2_to_p3_after_gen"):
                             st.session_state.page = "Phase 3: Selenium Scripts"
                             st.rerun()
                 else:
@@ -439,7 +439,7 @@ def show_testcases_page():
         st.info(f"You've generated {len(st.session_state.test_cases)} test cases. Ready to create Selenium scripts!")
         col1, col2, col3 = st.columns([1, 2, 1])
         with col2:
-            if st.button("➡️ Continue to Phase 3: Generate Selenium Scripts", type="primary", use_container_width=True):
+            if st.button("➡️ Continue to Phase 3: Generate Selenium Scripts", type="primary", use_container_width=True, key="continue_p2_to_p3_bottom"):
                 st.session_state.page = "Phase 3: Selenium Scripts"
                 st.rerun()
 
@@ -451,7 +451,7 @@ def show_selenium_page():
         st.warning("⚠️ Please generate test cases first in Phase 2.")
         col1, col2, col3 = st.columns([1, 2, 1])
         with col2:
-            if st.button("⬅️ Go to Phase 2: Generate Test Cases", type="primary", use_container_width=True):
+            if st.button("⬅️ Go to Phase 2: Generate Test Cases", type="primary", use_container_width=True, key="btn_back_to_p2"):
                 st.session_state.page = "Phase 2: Test Cases"
                 st.rerun()
         return
@@ -472,16 +472,40 @@ def show_selenium_page():
     with st.expander("View Test Case Details"):
         st.json(selected_test_case)
     
-    if st.button("⚡ Generate Selenium Script", use_container_width=True, type="primary"):
-        with st.spinner("Generating Selenium script..."):
-            result = call_api("/api/generate-selenium", "POST", data={"test_case": selected_test_case})
-            
-            if result and result.get("success"):
-                st.session_state.generated_script = result["script"]
-                st.session_state.script_path = result["scriptPath"]
-                st.success("✅ Script generated successfully!")
-            else:
-                st.error("Failed to generate script")
+    if st.button("⚡ Generate Selenium Script", use_container_width=True, type="primary", key="btn_generate_selenium"):
+        with st.spinner("Generating Selenium script... This may take 30-90 seconds."):
+            try:
+                url = f"{API_BASE_URL}/api/generate-selenium"
+                response = requests.post(url, json={"test_case": selected_test_case}, timeout=120)
+                response.raise_for_status()
+                result = response.json()
+                
+                if result and result.get("success"):
+                    st.session_state.generated_script = result["script"]
+                    st.session_state.script_path = result["scriptPath"]
+                    st.success("✅ Script generated successfully!")
+                else:
+                    st.error("Failed to generate script")
+            except requests.exceptions.Timeout:
+                st.error("⏱️ Request timed out. The script generation is taking longer than expected.")
+                st.info("💡 **Possible solutions:**\n- Try again (API may be busy)\n- Check your internet connection\n- Verify your Google Gemini API key has sufficient quota")
+            except requests.exceptions.HTTPError as e:
+                try:
+                    error_detail = e.response.json()
+                    detail = error_detail.get('detail', error_detail)
+                    if isinstance(detail, dict):
+                        st.error(f"❌ **{detail.get('error', 'Error')}**")
+                        st.warning(f"**Message:** {detail.get('message', str(detail))}")
+                        if detail.get('suggestions'):
+                            st.info("💡 **Suggestions:**")
+                            for suggestion in detail.get('suggestions', []):
+                                st.write(f"- {suggestion}")
+                    else:
+                        st.error(f"Error: {detail}")
+                except:
+                    st.error(f"Error generating script: {e.response.text[:200]}")
+            except Exception as e:
+                st.error(f"Error generating script: {str(e)}")
     
     # Display generated script
     if "generated_script" in st.session_state:
@@ -490,12 +514,12 @@ def show_selenium_page():
         
         col1, col2 = st.columns([1, 1])
         with col1:
-            if st.button("📋 Copy Script", use_container_width=True):
+            if st.button("📋 Copy Script", use_container_width=True, key="btn_copy_script"):
                 st.code(st.session_state.generated_script, language="python")
                 st.success("Script copied to clipboard!")
         
         with col2:
-            if st.button("💾 Download Script", use_container_width=True):
+            if st.button("💾 Download Script", use_container_width=True, key="btn_download_script"):
                 st.download_button(
                     label="Download Python File",
                     data=st.session_state.generated_script,
@@ -511,16 +535,16 @@ def show_selenium_page():
         st.markdown("---")
         col1, col2, col3 = st.columns([1, 1, 1])
         with col1:
-            if st.button("🔄 Generate Another Script", use_container_width=True):
+            if st.button("🔄 Generate Another Script", use_container_width=True, key="btn_generate_another"):
                 if "generated_script" in st.session_state:
                     del st.session_state.generated_script
                 st.rerun()
         with col2:
-            if st.button("⬅️ Back to Test Cases", use_container_width=True):
+            if st.button("⬅️ Back to Test Cases", use_container_width=True, key="btn_back_to_testcases"):
                 st.session_state.page = "Phase 2: Test Cases"
                 st.rerun()
         with col3:
-            if st.button("🏠 Back to Home", use_container_width=True):
+            if st.button("🏠 Back to Home", use_container_width=True, key="btn_back_to_home"):
                 st.session_state.page = "Home"
                 st.rerun()
         

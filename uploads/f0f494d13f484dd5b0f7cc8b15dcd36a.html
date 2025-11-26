@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - E-Commerce Store</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .product {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .add-to-cart {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .discount-section {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+        }
+        .discount-input {
+            padding: 8px;
+            width: 200px;
+            margin-right: 10px;
+        }
+        .apply-discount {
+            background-color: #2196F3;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            cursor: pointer;
+        }
+        .error-message {
+            color: red;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        .user-form {
+            margin: 20px 0;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .shipping-section, .payment-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+        }
+        .radio-group {
+            margin: 10px 0;
+        }
+        .radio-group input[type="radio"] {
+            width: auto;
+            margin-right: 10px;
+        }
+        .pay-now {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .pay-now:hover {
+            background-color: #45a049;
+        }
+        .success-message {
+            color: green;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Checkout</h1>
+    
+    <div class="product">
+        <h2>Product 1</h2>
+        <p>Price: $100.00</p>
+        <button class="add-to-cart" data-product="1" data-price="100">Add to Cart</button>
+    </div>
+    
+    <div class="product">
+        <h2>Product 2</h2>
+        <p>Price: $50.00</p>
+        <button class="add-to-cart" data-product="2" data-price="50">Add to Cart</button>
+    </div>
+    
+    <div class="discount-section">
+        <h3>Discount Code</h3>
+        <input type="text" id="discount-code" class="discount-input" placeholder="Enter discount code">
+        <button class="apply-discount" onclick="applyDiscount()">Apply Discount</button>
+        <div id="discount-error" class="error-message"></div>
+        <div id="discount-success"></div>
+    </div>
+    
+    <div class="user-form">
+        <h3>Customer Information</h3>
+        <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input type="text" id="name" name="name" required>
+            <div id="name-error" class="error-message"></div>
+        </div>
+        <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" required>
+            <div id="email-error" class="error-message"></div>
+        </div>
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone">
+        </div>
+    </div>
+    
+    <div class="shipping-section">
+        <h3>Shipping Options</h3>
+        <div class="radio-group">
+            <input type="radio" id="standard-shipping" name="shipping" value="standard" checked>
+            <label for="standard-shipping">Standard Shipping (Free)</label>
+        </div>
+        <div class="radio-group">
+            <input type="radio" id="express-shipping" name="shipping" value="express">
+            <label for="express-shipping">Express Shipping ($10)</label>
+        </div>
+    </div>
+    
+    <div class="payment-section">
+        <h3>Payment Method</h3>
+        <div class="radio-group">
+            <input type="radio" id="credit-card" name="payment" value="credit" checked>
+            <label for="credit-card">Credit Card</label>
+        </div>
+        <div class="radio-group">
+            <input type="radio" id="paypal" name="payment" value="paypal">
+            <label for="paypal">PayPal</label>
+        </div>
+    </div>
+    
+    <button class="pay-now" id="pay-now-btn" onclick="processPayment()">Pay Now</button>
+    
+    <div id="payment-success" class="success-message">Payment Successful!</div>
+    
+    <script>
+        function applyDiscount() {
+            const code = document.getElementById('discount-code').value;
+            const errorDiv = document.getElementById('discount-error');
+            const successDiv = document.getElementById('discount-success');
+            
+            errorDiv.textContent = '';
+            successDiv.textContent = '';
+            
+            if (!code) {
+                errorDiv.textContent = 'Please enter a discount code';
+                return;
+            }
+            
+            if (code === 'SAVE15') {
+                successDiv.textContent = 'Discount applied: 15% off';
+                successDiv.style.color = 'green';
+            } else {
+                errorDiv.textContent = 'Invalid discount code';
+            }
+        }
+        
+        function processPayment() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const nameError = document.getElementById('name-error');
+            const emailError = document.getElementById('email-error');
+            
+            nameError.textContent = '';
+            emailError.textContent = '';
+            
+            let isValid = true;
+            
+            if (!name) {
+                nameError.textContent = 'Name is required';
+                isValid = false;
+            }
+            
+            if (!email) {
+                emailError.textContent = 'Email is required';
+                isValid = false;
+            } else if (!email.includes('@')) {
+                emailError.textContent = 'Invalid email format';
+                isValid = false;
+            }
+            
+            if (isValid) {
+                document.getElementById('payment-success').style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

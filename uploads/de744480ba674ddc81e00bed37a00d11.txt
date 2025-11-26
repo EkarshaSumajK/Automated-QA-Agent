@@ -1,0 +1,34 @@
+UI/UX Design Guide
+
+COLORS:
+- Error messages: Red (#FF0000 or red)
+- Success messages: Green (#00FF00 or green)
+- Pay Now button: Green (#4CAF50)
+- Pay Now button hover: Darker green (#45a049)
+
+VALIDATION:
+- Validation errors displayed in red color
+- Errors appear below input fields
+- Error font size: 12px
+
+BUTTONS:
+- Pay Now button: Green background, white text
+- Add to Cart buttons: Green background (#4CAF50)
+- Apply Discount button: Blue background (#2196F3)
+
+FORM ELEMENTS:
+- Required fields marked with asterisk (*)
+- Input borders: #ddd (light gray)
+- Border radius: 4px
+
+LAYOUT:
+- Max width: 800px
+- Centered layout
+- Padding: 20px
+- Section spacing: 20px margin
+
+TYPOGRAPHY:
+- Font family: Arial, sans-serif
+- Headings: Bold
+- Error text: 12px
+- Success text: 18px, bold

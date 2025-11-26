@@ -233,7 +233,41 @@ async def generate_selenium(request: GenerateSeleniumRequest):
             "scriptPath": script_path
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        error_msg = str(e)
+        # Provide more helpful error messages
+        if "timeout" in error_msg.lower() or "timed out" in error_msg.lower():
+            raise HTTPException(
+                status_code=504,
+                detail={
+                    "error": "Script Generation Timeout",
+                    "message": "The script generation is taking too long. This may be due to API rate limits or large content.",
+                    "suggestions": [
+                        "Try again in a few moments",
+                        "Check your Google Gemini API quota",
+                        "Verify your internet connection"
+                    ]
+                }
+            )
+        elif "GOOGLE_GENERATIVE_AI_API_KEY" in error_msg or "API key" in error_msg.lower():
+            raise HTTPException(
+                status_code=401,
+                detail={
+                    "error": "API Key Error",
+                    "message": error_msg,
+                    "suggestions": [
+                        "Verify your GOOGLE_GENERATIVE_AI_API_KEY is set in .env",
+                        "Check that the API key is valid"
+                    ]
+                }
+            )
+        else:
+            raise HTTPException(
+                status_code=500,
+                detail={
+                    "error": "Script Generation Failed",
+                    "message": error_msg
+                }
+            )
 
 if __name__ == "__main__":
     # Use port 8001 to avoid conflict with ChromaDB on port 8000

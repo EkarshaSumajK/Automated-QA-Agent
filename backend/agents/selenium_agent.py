@@ -20,9 +20,9 @@ class SeleniumAgent:
     
     async def generate_selenium_script(self, test_case: dict, checkout_html_path: str = None):
         """Generate Selenium script for a test case"""
-        # Retrieve relevant documents
+        # Retrieve relevant documents (reduced to 2 for speed)
         query = f"{test_case.get('Feature', '')} {test_case.get('Test_Scenario', '')}"
-        rag_context = await retrieve_relevant_docs(query, 5)
+        rag_context = await retrieve_relevant_docs(query, 2)
         context_text = format_rag_context(rag_context)
         
         # Read checkout.html if provided
@@ -31,33 +31,43 @@ class SeleniumAgent:
             with open(checkout_html_path, 'r', encoding='utf-8') as f:
                 html_content = f.read()
         
-        # Generate Selenium script
-        prompt = f"""You are an expert Selenium Automation Engineer. Generate a robust, production-ready Python Selenium script for the following test case.
+        # Limit HTML content to avoid token limits and reduce processing time
+        html_snippet = html_content[:2000] if html_content else ""
+        
+        # Generate Selenium script with optimized prompt
+        prompt = f"""Generate a Python Selenium test script.
 
-Test Case:
-- Feature: {test_case.get('Feature', '')}
-- Test Scenario: {test_case.get('Test_Scenario', '')}
-- Expected Result: {test_case.get('Expected_Result', '')}
+Test: {test_case.get('Feature', '')} - {test_case.get('Test_Scenario', '')}
+Expected: {test_case.get('Expected_Result', '')}
 
-Relevant Context:
+Context:
 {context_text}
 
-{f'HTML Structure (use actual selectors from this HTML):\n{html_content[:5000]}' if html_content else ''}
+HTML:
+{html_snippet if html_snippet else 'No HTML provided'}
 
 Requirements:
-1.  **Framework**: Use `unittest` framework for structure.
-2.  **Selectors**: Use ACTUAL HTML selectors from the provided HTML structure. Do not guess.
-3.  **Waits**: ALWAYS use `WebDriverWait` and `expected_conditions` for dynamic elements. NEVER use `time.sleep()` unless absolutely necessary for debugging.
-4.  **Robustness**: Include `try-except-finally` blocks to ensure the driver is always closed, even if errors occur.
-5.  **Assertions**: Add clear assertions to verify the Expected Result.
-6.  **Error Handling**: Capture screenshots on failure (if possible in the script logic) or print detailed error messages.
-7.  **Comments**: Add comments explaining complex logic.
-8.  **Headless**: Configure the driver to run in headless mode by default, but allow it to be easily switched off.
+1. Use unittest framework
+2. Use actual selectors from HTML (IDs, names, classes)
+3. Use WebDriverWait for elements
+4. Add try-finally to close driver
+5. Add assertions for expected result
+6. Make it concise but complete
 
-Generate a complete, runnable Python script:"""
+Generate the script now:"""
 
-        response = await self.model.generate_content_async(prompt)
-        script = response.text
+        # Add timeout and retry logic for Gemini API
+        import asyncio
+        try:
+            response = await asyncio.wait_for(
+                self.model.generate_content_async(prompt),
+                timeout=90.0  # 90 second timeout
+            )
+            script = response.text
+        except asyncio.TimeoutError:
+            raise Exception("Script generation timed out. The API is taking too long to respond. Please try again.")
+        except Exception as e:
+            raise Exception(f"Error generating script: {str(e)}")
         
         return self._format_script(script)
     

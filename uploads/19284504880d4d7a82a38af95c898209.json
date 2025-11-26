@@ -1,0 +1,67 @@
+{
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/cart/add",
+      "description": "Add product to cart",
+      "parameters": {
+        "productId": "string (required)",
+        "quantity": "number (optional, default: 1)"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/discount/apply",
+      "description": "Apply discount code",
+      "parameters": {
+        "code": "string (required)",
+        "orderTotal": "number (required)"
+      },
+      "response": {
+        "discount": "number",
+        "newTotal": "number"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/checkout/validate",
+      "description": "Validate customer information",
+      "parameters": {
+        "name": "string (required, min: 2)",
+        "email": "string (required, must contain @)",
+        "phone": "string (optional)"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/payment/process",
+      "description": "Process payment",
+      "parameters": {
+        "amount": "number (required)",
+        "paymentMethod": "string (required: 'credit' or 'paypal')",
+        "shippingMethod": "string (required: 'standard' or 'express')"
+      },
+      "response": {
+        "success": "boolean",
+        "transactionId": "string"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/shipping/options",
+      "description": "Get shipping options",
+      "response": [
+        {
+          "type": "standard",
+          "cost": 0,
+          "deliveryDays": "5-7"
+        },
+        {
+          "type": "express",
+          "cost": 10,
+          "deliveryDays": "2-3"
+        }
+      ]
+    }
+  ]
+}
